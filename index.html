@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>藍天風箏 · 成語解說</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+ 
+        body {
+            font-family: 'Segoe UI', '微軟正黑體', 'Helvetica', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(145deg, #7ec8ff 0%, #b5e4ff 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+            position: relative;
+            overflow-x: hidden;
+        }
+ 
+        /* 白雲背景 */
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 1000px;
+            box-shadow: 0 15px 30px rgba(255,255,255,0.3);
+            z-index: 0;
+            filter: blur(2px);
+        }
+ 
+        .cloud1 { width: 180px; height: 70px; top: 10%; left: 5%; }
+        .cloud1::before, .cloud1::after {
+            content: '';
+            position: absolute;
+            background: inherit;
+            border-radius: 50%;
+            box-shadow: inherit;
+        }
+        .cloud1::before { width: 80px; height: 80px; top: -40px; left: 20px; }
+        .cloud1::after { width: 100px; height: 100px; top: -50px; left: 70px; }
+ 
+        .cloud2 { width: 220px; height: 80px; bottom: 15%; right: 8%; }
+        .cloud2::before, .cloud2::after {
+            content: '';
+            position: absolute;
+            background: inherit;
+            border-radius: 50%;
+            box-shadow: inherit;
+        }
+        .cloud2::before { width: 100px; height: 100px; top: -50px; left: 30px; }
+        .cloud2::after { width: 120px; height: 120px; top: -60px; left: 100px; }
+ 
+        .cloud3 { width: 150px; height: 60px; top: 40%; left: 20%; opacity: 0.7; }
+        .cloud3::before, .cloud3::after {
+            content: '';
+            position: absolute;
+            background: inherit;
+            border-radius: 50%;
+            box-shadow: inherit;
+        }
+        .cloud3::before { width: 70px; height: 70px; top: -35px; left: 20px; }
+        .cloud3::after { width: 80px; height: 80px; top: -40px; left: 70px; }
+ 
+        /* 卡通太陽 (左上角) */
+        .sun {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            font-size: 70px;
+            z-index: 200;
+            filter: drop-shadow(0 0 20px #ffd966);
+            animation: sunTwinkle 4s infinite alternate ease-in-out;
+            pointer-events: none;
+        }
+        @keyframes sunTwinkle {
+            0% { filter: drop-shadow(0 0 15px #ffbb33); transform: scale(1) rotate(0deg); }
+            100% { filter: drop-shadow(0 0 35px #ffee88); transform: scale(1.05) rotate(5deg); }
+        }
+ 
+        /* 主要控制卡 */
+        .control-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 50px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            width: 90%;
+            max-width: 800px;
+            box-shadow: 0 15px 25px rgba(0, 50, 80, 0.2);
+            border: 2px solid rgba(255,255,255,0.5);
+            z-index: 10;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+        }
+ 
+        .api-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: rgba(255,255,255,0.5);
+            padding: 10px 20px;
+            border-radius: 40px;
+        }
+ 
+        .api-area label {
+            font-weight: 600;
+            color: #0369a1;
+            font-size: 2rem;
+            line-height: 1;
+        }
+ 
+        .api-area input {
+            border: none;
+            background: white;
+            padding: 10px 18px;
+            border-radius: 40px;
+            width: 240px;
+            font-size: 0.95rem;
+            border: 1px solid #9ac9e3;
+            outline: none;
+            transition: 0.2s;
+        }
+ 
+        .api-area input:focus {
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2);
+        }
+ 
+        .idiom-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: rgba(255,255,255,0.5);
+            padding: 10px 20px;
+            border-radius: 40px;
+            flex: 2 1 300px;
+        }
+ 
+        .idiom-area label {
+            font-weight: 600;
+            color: #0369a1;
+            white-space: nowrap;
+        }
+ 
+        .idiom-area textarea {
+            border: none;
+            background: white;
+            padding: 10px 18px;
+            border-radius: 40px;
+            width: 100%;
+            max-width: 350px;
+            font-size: 0.95rem;
+            border: 1px solid #9ac9e3;
+            outline: none;
+            resize: vertical;
+            min-height: 45px;
+            font-family: inherit;
+        }
+ 
+        .idiom-area textarea:focus {
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2);
+        }
+ 
+        /* 天空舞台 */
+        .sky {
+            position: relative;
+            width: 100%;
+            max-width: 1100px;
+            height: 550px;
+            background: transparent;
+            overflow: visible;  /* 讓解釋氣泡不被裁切 */
+            border-radius: 60px 60px 30px 30px;
+            margin: 20px 0;
+            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.1);
+            z-index: 5;
+            border: 3px solid rgba(255,255,255,0.7);
+        }
+ 
+        /* 風箏容器 */
+        .kite-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            z-index: 20;
+        }
+ 
+        /* 風箏基本樣式 */
+        .kite {
+            position: absolute;
+            width: 90px;
+            height: 110px;
+            cursor: pointer;
+            transition: filter 0.2s, left 0.3s ease-out, top 0.3s ease-out;  /* 平滑移動到中央 */
+            filter: drop-shadow(0 8px 12px rgba(0,0,0,0.1));
+            animation: float 8s infinite ease-in-out;
+            transform-origin: center center;
+            z-index: 25;
+        }
+ 
+        /* 停飄 */
+        .kite.stopped {
+            animation-play-state: paused;
+        }
+ 
+        /* 置中風箏 (強制覆蓋原本的 left/top) */
+        .kite.centered {
+            left: 50% !important;
+            top: 40% !important;
+            transform: translate(-50%, -50%) !important;
+            transition: left 0.3s ease-out, top 0.3s ease-out;  /* 平滑移動 */
+            z-index: 100;  /* 保證在最上層 */
+        }
+ 
+        /* 動物表情大頭 */
+        .animal-face {
+            font-size: 4rem;
+            line-height: 1;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(2px);
+            width: 80px;
+            height: 80px;
+            border-radius: 50% 50% 30% 30%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            border: 3px solid white;
+            box-shadow: 0 5px 0 #aec9e0;
+            transform: rotate(2deg);
+            position: relative;
+            z-index: 30;
+        }
+ 
+        /* 白色風箏線 */
+        .kite-line {
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 80px;
+            background: white;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
+            border-radius: 2px;
+            z-index: 20;
+            pointer-events: none;
+            opacity: 0.9;
+        }
+ 
+        /* 解釋氣泡 */
+        .explanation-bubble {
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 240, 0.95);
+            backdrop-filter: blur(4px);
+            border: 2px solid white;
+            border-radius: 30px 30px 30px 5px;
+            padding: 14px 16px;
+            width: 260px;          /* 稍微加寬 */
+            max-width: 80vw;
+            font-size: 0.95rem;
+            color: #05445e;
+            box-shadow: 0 12px 25px rgba(0,30,40,0.3);
+            z-index: 150;
+            pointer-events: none;
+            text-align: left;
+            line-height: 1.5;
+            word-break: break-word;
+            margin-top: 15px;
+            border: 1px solid #b3e2ff;
+        }
+ 
+        /* 按鈕群組 */
+        .button-group {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+            justify-content: center;
+            margin: 25px 0 10px;
+            z-index: 30;
+        }
+ 
+        .action-btn {
+            background: #ffe7b6;
+            border: none;
+            font-size: 3.5rem;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 10px 0 #cb9e5b, 0 10px 25px #0277a0;
+            transition: 0.08s linear;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 4px solid white;
+            color: #2b4f6e;
+            background: #f9e7b3;
+            transform: rotate(0deg);
+        }
+ 
+        .action-btn:active {
+            transform: translateY(7px);
+            box-shadow: 0 3px 0 #cb9e5b, 0 8px 20px #0277a0;
+        }
+ 
+        .action-btn:hover {
+            background: #fff2cf;
+        }
+ 
+        .search-btn {
+            font-size: 3rem;
+        }
+ 
+        /* 浮動動畫 */
+        @keyframes float {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(15px, -25px) rotate(6deg); }
+            50% { transform: translate(-10px, -40px) rotate(-4deg); }
+            75% { transform: translate(8px, -20px) rotate(3deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+ 
+        /* 提示訊息 */
+        .toast-msg {
+            background: #05445e;
+            color: #f0f9ff;
+            padding: 12px 30px;
+            border-radius: 40px;
+            font-weight: 500;
+            margin-top: 15px;
+            opacity: 0.9;
+            font-size: 1rem;
+            max-width: 600px;
+            word-wrap: break-word;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+ 
+        /* 載中動畫 */
+        .loading-dots::after {
+            content: '...';
+            animation: dots 1.5s steps(4, end) infinite;
+            display: inline-block;
+            width: 24px;
+        }
+        @keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+ 
+        footer {
+            color: #0369a1;
+            font-weight: 500;
+            margin-top: 5px;
+            text-shadow: 0 2px 3px white;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <!-- 卡通太陽 -->
+    <div class="sun">☀️</div>
+ 
+    <!-- 裝飾白雲 -->
+    <div class="cloud cloud1"></div>
+    <div class="cloud cloud2"></div>
+    <div class="cloud cloud3"></div>
+ 
+    <!-- 控制區 (API僅留🔑) -->
+    <div class="control-panel">
+        <div class="api-area">
+            <label>🔑</label>
+            <input type="password" id="apiKey" placeholder="sk-xxxxxxxxxxxx" value="">
+        </div>
+        <div class="idiom-area">
+            <label>📜 成語 (逗號分隔)</label>
+            <textarea id="idiomInput" placeholder="一帆風順, 二龍戲珠, 三陽開泰, 四海昇平">一帆風順, 二龍戲珠, 三陽開泰, 四海昇平</textarea>
+        </div>
+    </div>
+ 
+    <!-- 藍天白雲 + 風箏舞台 -->
+    <div class="sky">
+        <div class="kite-container" id="kiteContainer"></div>
+    </div>
+ 
+    <!-- 按鈕群組：🔍 和 🌀 -->
+    <div class="button-group">
+        <button class="action-btn search-btn" id="searchBtn" title="查看成語正確寫法與解釋">🔍</button>
+        <button class="action-btn" id="resetBtn" title="讓所有風箏繼續飄動">🌀</button>
+    </div>
+ 
+    <!-- 訊息列 -->
+    <div id="message" class="toast-msg">🎏 點擊風箏，AI 會解釋一個隨機成語</div>
+ 
+    <footer>🌤️ 每個風箏都拖著白色的線</footer>
+ 
+    <script>
+        (function() {
+            // ---------- 全域變數 ----------
+            const kiteContainer = document.getElementById('kiteContainer');
+            const apiKeyInput = document.getElementById('apiKey');
+            const idiomInput = document.getElementById('idiomInput');
+            const resetBtn = document.getElementById('resetBtn');
+            const searchBtn = document.getElementById('searchBtn');
+            const messageDiv = document.getElementById('message');
+ 
+            const animals = ['🐶', '🐱', '🐼', '🦊', '🐸', '🐨', '🐧', '🐰', '🦝', '🐥'];
+            const KITE_COUNT = 8;
+ 
+            // 追蹤目前被置中的風箏 (只有一個能置中)
+            let currentCenteredKite = null;
+ 
+            // 最後查詢的成語與解釋
+            let lastIdiom = null;
+            let lastExplanation = null;
+ 
+            // 解析成語
+            function parseIdioms() {
+                const raw = idiomInput.value.trim();
+                if (!raw) return [];
+                return raw.split(/[,，、\s]+/).filter(item => item.length > 0);
+            }
+ 
+            // 顯示訊息
+            function showMessage(text, isError = false) {
+                messageDiv.textContent = text;
+                messageDiv.style.background = isError ? '#9b1c1c' : '#05445e';
+            }
+ 
+            // ---------- 建立風箏 (儲存原始位置到 dataset) ----------
+            function createKites() {
+                kiteContainer.innerHTML = '';
+                for (let i = 0; i < KITE_COUNT; i++) {
+                    const kite = document.createElement('div');
+                    kite.className = 'kite';
+                    // 隨機位置 (5%～85% , 5%～75%)
+                    const left = 5 + Math.random() * 80;
+                    const top = 5 + Math.random() * 70;
+                    kite.style.left = left + '%';
+                    kite.style.top = top + '%';
+                    // 儲存原始位置，以便恢復
+                    kite.dataset.originalLeft = left;
+                    kite.dataset.originalTop = top;
+ 
+                    const duration = 6 + Math.floor(Math.random() * 8);
+                    kite.style.animationDuration = duration + 's';
+                    kite.style.animationDelay = (Math.random() * 3) + 's';
+ 
+                    const animalEmoji = animals[i % animals.length];
+                    kite.setAttribute('data-animal', animalEmoji);
+ 
+                    // 動物臉
+                    const faceDiv = document.createElement('div');
+                    faceDiv.className = 'animal-face';
+                    faceDiv.textContent = animalEmoji;
+ 
+                    // 白色線條
+                    const lineDiv = document.createElement('div');
+                    lineDiv.className = 'kite-line';
+ 
+                    // 解釋氣泡 (預設隱藏)
+                    const bubble = document.createElement('div');
+                    bubble.className = 'explanation-bubble';
+                    bubble.style.display = 'none';
+ 
+                    kite.appendChild(faceDiv);
+                    kite.appendChild(lineDiv);
+                    kite.appendChild(bubble);
+                    kiteContainer.appendChild(kite);
+                }
+            }
+ 
+            // ---------- 將指定風箏置中，並恢復前一個置中的風箏 ----------
+            function centerKite(kite) {
+                // 如果已經有置中的風箏且不是同一個，先恢復它
+                if (currentCenteredKite && currentCenteredKite !== kite) {
+                    restoreKitePosition(currentCenteredKite);
+                }
+ 
+                // 紀錄目前這隻風箏的原始位置 (若尚未儲存，但建立時已經存了)
+                if (!kite.dataset.originalLeft) {
+                    // 保險起見，從 style 中讀取
+                    const left = parseFloat(kite.style.left) || 50;
+                    const top = parseFloat(kite.style.top) || 50;
+                    kite.dataset.originalLeft = left;
+                    kite.dataset.originalTop = top;
+                }
+ 
+                // 加上 centered 類別 (會覆蓋 left/top 為 50%/40%)
+                kite.classList.add('centered');
+                // 確保停止動畫
+                kite.classList.add('stopped');
+ 
+                // 更新當前置中風箏
+                currentCenteredKite = kite;
+            }
+ 
+            // 恢復單個風箏到原始位置
+            function restoreKitePosition(kite) {
+                if (!kite) return;
+                // 移除 centered 類別
+                kite.classList.remove('centered');
+                // 從 dataset 恢復原始 left/top
+                if (kite.dataset.originalLeft && kite.dataset.originalTop) {
+                    kite.style.left = kite.dataset.originalLeft + '%';
+                    kite.style.top = kite.dataset.originalTop + '%';
+                }
+                // 注意：不自動移除 stopped，因為可能還要保持停止（但通常恢復位置是在 reset 或切換風箏時）
+                // 在切換風箏時，我們希望前一個風箏恢復位置但保持停止？還是讓它繼續飄？
+                // 按照一般體驗：當點擊新風箏，舊風箏應該恢復飄動比較自然。但規格沒有明確定義。
+                // 我們選擇：當新風箏被點擊時，前一個置中風箏恢復原位且繼續飄動（移除 stopped）。
+                // 這樣比較合理。
+                kite.classList.remove('stopped');
+                // 隱藏它的氣泡
+                const bubble = kite.querySelector('.explanation-bubble');
+                if (bubble) bubble.style.display = 'none';
+            }
+ 
+            // ---------- 恢復所有風箏飄動與位置 ----------
+            function resetAllKites() {
+                const kites = document.querySelectorAll('.kite');
+                kites.forEach(kite => {
+                    // 恢復原始位置
+                    if (kite.dataset.originalLeft && kite.dataset.originalTop) {
+                        kite.style.left = kite.dataset.originalLeft + '%';
+                        kite.style.top = kite.dataset.originalTop + '%';
+                    }
+                    kite.classList.remove('centered', 'stopped');
+                    const bubble = kite.querySelector('.explanation-bubble');
+                    if (bubble) {
+                        bubble.style.display = 'none';
+                        bubble.innerHTML = '';
+                    }
+                });
+                currentCenteredKite = null;
+                showMessage('✨ 風箏恢復飄動 (最後查詢的成語仍可點🔍回顧)');
+            }
+ 
+            // ---------- 呼叫 DeepSeek API ----------
+            async function fetchExplanation(idiom, apiKey) {
+                if (!apiKey) throw new Error('請輸入 API 金鑰');
+                const url = 'https://api.deepseek.com/v1/chat/completions';
+                const systemPrompt = '你是一個專業的成語辭典，請用繁體中文解釋下列成語。回覆格式：「解釋：⋯⋯」。若成語錯誤或不存在，請說明「查無此成語」。';
+                const userPrompt = `請解釋成語：「${idiom}」`;
+ 
+                const body = {
+                    model: 'deepseek-chat',
+                    messages: [
+                        { role: 'system', content: systemPrompt },
+                        { role: 'user', content: userPrompt }
+                    ],
+                    temperature: 0.7,
+                    max_tokens: 300
+                };
+ 
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify(body)
+                });
+ 
+                if (!response.ok) {
+                    let errorText = `API 錯誤 (${response.status})`;
+                    try {
+                        const errData = await response.json();
+                        errorText += ': ' + (errData.error?.message || '未知錯誤');
+                    } catch (e) {}
+                    throw new Error(errorText);
+                }
+ 
+                const data = await response.json();
+                const content = data.choices?.[0]?.message?.content;
+                if (!content) throw new Error('API 回傳格式異常');
+                return content;
+            }
+ 
+            // ---------- 處理風箏點擊 ----------
+            async function onKiteClick(e) {
+                const kite = e.target.closest('.kite');
+                if (!kite) return;
+ 
+                // 若此風箏已經置中且 stopped，則不做任何事 (避免重複查詢)
+                if (kite.classList.contains('centered') && kite.classList.contains('stopped')) {
+                    return;
+                }
+ 
+                const bubble = kite.querySelector('.explanation-bubble');
+                if (!bubble) return;
+ 
+                const apiKey = apiKeyInput.value.trim();
+                if (!apiKey) {
+                    showMessage('🔑 請先輸入 API 金鑰', true);
+                    return;
+                }
+ 
+                const idioms = parseIdioms();
+                if (idioms.length === 0) {
+                    showMessage('📭 至少輸入一個成語 (用逗號分隔)', true);
+                    return;
+                }
+ 
+                // 隨機選一個成語
+                const randomIdx = Math.floor(Math.random() * idioms.length);
+                const selectedIdiom = idioms[randomIdx];
+ 
+                // 將此風箏置中 (會自動處理前一個置中風箏)
+                centerKite(kite);
+ 
+                // 顯示氣泡載入中 (不顯示成語)
+                bubble.style.display = 'block';
+                bubble.innerHTML = `<span class="loading-dots">載入解釋中</span>`;
+ 
+                try {
+                    const explanation = await fetchExplanation(selectedIdiom, apiKey);
+                    // 檢查風箏是否仍處於置中且停止狀態 (防止被 reset 打斷)
+                    if (!kite.classList.contains('centered') || !kite.classList.contains('stopped')) {
+                        bubble.style.display = 'none';
+                        return;
+                    }
+                    let cleanExp = explanation.replace(/\n+/g, ' ').trim();
+                    bubble.innerHTML = cleanExp;
+ 
+                    // 記錄最後查詢
+                    lastIdiom = selectedIdiom;
+                    lastExplanation = cleanExp;
+ 
+                    // 只顯示「可點🔍查看正確寫法」，不顯示成語名稱
+                    showMessage('🔍 可點🔍查看正確寫法');
+                } catch (error) {
+                    console.error(error);
+                    if (!kite.classList.contains('centered') || !kite.classList.contains('stopped')) {
+                        bubble.style.display = 'none';
+                        return;
+                    }
+                    bubble.innerHTML = `<span style="color:#b91c1c;">⚠️ 解釋失敗</span><br><span style="font-size:0.8rem;">${error.message}</span>`;
+                    showMessage('API 呼叫失敗', true);
+                }
+            }
+ 
+            // ---------- 處理🔍按鈕 ----------
+            function showLastIdiom() {
+                if (lastIdiom && lastExplanation) {
+                    showMessage(`📖 成語：${lastIdiom}  —  ${lastExplanation}`);
+                } else {
+                    showMessage('❓ 尚未查詢任何成語，請先點擊風箏', true);
+                }
+            }
+ 
+            // ---------- 事件綁定 ----------
+            kiteContainer.addEventListener('click', onKiteClick);
+            resetBtn.addEventListener('click', resetAllKites);
+            searchBtn.addEventListener('click', showLastIdiom);
+ 
+            idiomInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) e.preventDefault();
+            });
+ 
+            // 初始化
+            createKites();
+            showMessage('🎏 輸入API金鑰與成語，點擊風箏獲得解釋 (風箏會移到中央)');
+        })();
+    </script>
+</body>
+</html>
